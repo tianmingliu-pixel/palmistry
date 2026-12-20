@@ -215,36 +215,82 @@ function movePointer(tip, now) {
 }
 function hidePointer() { $("pointer").hidden = true; S.dwellEl?.classList.remove("dwell"); S.dwellEl = null; }
 
-/* drawing */
+/* drawing: holographic HUD */
 const BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [0, 17], [17, 18], [18, 19], [19, 20]];
+const CY = "79,216,255", GR = "57,255,176";
+function backdrop(g, W, H, video) {
+  g.fillStyle = "#020409"; g.fillRect(0, 0, W, H);
+  if (video) {
+    g.save(); g.translate(W, 0); g.scale(-1, 1); g.filter = "saturate(.55) contrast(1.08) brightness(.8)";
+    g.drawImage(video, 0, 0, W, H); g.restore();
+    g.fillStyle = `rgba(${CY},.07)`; g.fillRect(0, 0, W, H);
+  } else {
+    g.strokeStyle = `rgba(${CY},.06)`; g.lineWidth = 1;
+    for (let x = 0; x <= W; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (let y = 0; y <= H; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  }
+  // edge ticks like an instrument frame
+  g.strokeStyle = `rgba(${CY},.55)`; g.lineWidth = 1;
+  for (let x = 20; x < W; x += 20) { const l = x % 100 === 0 ? 10 : 5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, l); g.moveTo(x, H); g.lineTo(x, H - l); g.stroke(); }
+  for (let y = 20; y < H; y += 20) { const l = y % 100 === 0 ? 10 : 5; g.beginPath(); g.moveTo(0, y); g.lineTo(l, y); g.moveTo(W, y); g.lineTo(W - l, y); g.stroke(); }
+}
+function bracket(g, x, y, w, h, c, len = 16) {
+  g.strokeStyle = c; g.lineWidth = 2;
+  for (const [px, py, dx, dy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) {
+    g.beginPath(); g.moveTo(px + dx * len, py); g.lineTo(px, py); g.lineTo(px, py + dy * len); g.stroke();
+  }
+}
 function drawHand(cv, video, lm, label) {
   const g = cv.getContext("2d"), W = cv.width, H = cv.height;
-  g.save(); g.fillStyle = "#0B0C10"; g.fillRect(0, 0, W, H);
-  if (video) { g.translate(W, 0); g.scale(-1, 1); g.globalAlpha = .85; g.drawImage(video, 0, 0, W, H); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; }
-  else { g.strokeStyle = "rgba(255,255,255,.04)"; for (let x = 0; x < W; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let y = 0; y < H; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } }
+  g.save(); backdrop(g, W, H, video);
   if (lm) {
     const P = lm.map((p) => [(1 - p.x) * W, p.y * H]);
+    const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]);
+    const x0 = Math.min(...xs) - 18, y0 = Math.min(...ys) - 18, x1 = Math.max(...xs) + 18, y1 = Math.max(...ys) + 18;
+    bracket(g, x0, y0, x1 - x0, y1 - y0, `rgba(${CY},.8)`);
     g.lineCap = "round"; g.lineJoin = "round";
-    g.strokeStyle = "rgba(216,180,106,.95)"; g.lineWidth = 4;
+    g.shadowColor = `rgba(${CY},.9)`; g.shadowBlur = 14;
+    g.strokeStyle = `rgba(${CY},.95)`; g.lineWidth = 3;
     for (const [a, b] of BONES) { g.beginPath(); g.moveTo(...P[a]); g.lineTo(...P[b]); g.stroke(); }
-    for (const [i, [x, y]] of P.entries()) { g.beginPath(); g.arc(x, y, [4, 8, 12, 16, 20].includes(i) ? 6 : 4, 0, 7); g.fillStyle = "#5DCAA5"; g.fill(); }
-    if (label) { g.font = "600 20px Inter, sans-serif"; g.fillStyle = "#fff"; g.fillText(gname(label), P[0][0] + 14, P[0][1] + 6); }
+    g.shadowColor = `rgba(${GR},.9)`;
+    for (const [i, [x, y]] of P.entries()) {
+      const tip = [4, 8, 12, 16, 20].includes(i);
+      g.beginPath(); g.arc(x, y, tip ? 6 : 3.5, 0, 7); g.fillStyle = tip ? `rgb(${GR})` : "#E8FBFF"; g.fill();
+      if (tip) { g.beginPath(); g.arc(x, y, 11, 0, 7); g.strokeStyle = `rgba(${GR},.45)`; g.lineWidth = 1; g.stroke(); }
+    }
+    g.shadowBlur = 0;
+    // reticle on the palm centre
+    const cx = (P[0][0] + P[5][0] + P[17][0]) / 3, cy = (P[0][1] + P[5][1] + P[17][1]) / 3, t = performance.now() / 600;
+    g.strokeStyle = `rgba(${CY},.7)`; g.lineWidth = 1.2;
+    g.beginPath(); g.arc(cx, cy, 22, t, t + 1.4); g.stroke(); g.beginPath(); g.arc(cx, cy, 22, t + Math.PI, t + Math.PI + 1.4); g.stroke();
+    g.beginPath(); g.moveTo(cx - 6, cy); g.lineTo(cx + 6, cy); g.moveTo(cx, cy - 6); g.lineTo(cx, cy + 6); g.stroke();
+    g.font = "12px 'Share Tech Mono', monospace"; g.fillStyle = `rgba(${CY},.9)`;
+    g.fillText(`X ${(1 - lm[0].x).toFixed(3)}  Y ${lm[0].y.toFixed(3)}`, x0, y1 + 18);
+    if (label) { g.font = "700 18px Orbitron, Inter, sans-serif"; g.fillStyle = "#E8FBFF"; g.shadowColor = `rgba(${CY},.9)`; g.shadowBlur = 10; g.fillText(gname(label).toUpperCase(), x0, y0 - 10); g.shadowBlur = 0; }
   }
   g.restore();
 }
 function drawFace(cv, video, face) {
   const g = cv.getContext("2d"), W = cv.width, H = cv.height;
-  g.fillStyle = "#0B0C10"; g.fillRect(0, 0, W, H);
-  if (video) { g.save(); g.translate(W, 0); g.scale(-1, 1); g.globalAlpha = .85; g.drawImage(video, 0, 0, W, H); g.restore(); }
+  backdrop(g, W, H, video);
   if (!face) return;
-  g.fillStyle = "rgba(93,202,165,.9)";
-  for (let i = 0; i < face.length; i += 2) { const p = face[i]; g.fillRect((1 - p.x) * W - 1, p.y * H - 1, 2, 2); }
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  g.fillStyle = `rgba(${CY},.85)`; g.shadowColor = `rgba(${CY},.8)`; g.shadowBlur = 4;
+  for (let i = 0; i < face.length; i += 2) {
+    const x = (1 - face[i].x) * W, y = face[i].y * H;
+    g.fillRect(x - 1, y - 1, 2, 2);
+    x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+  }
+  g.shadowBlur = 0;
+  bracket(g, x0 - 14, y0 - 14, x1 - x0 + 28, y1 - y0 + 28, `rgba(${GR},.85)`, 20);
+  g.font = "12px 'Share Tech Mono', monospace"; g.fillStyle = `rgba(${GR},.9)`;
+  g.fillText(`TARGET LOCK · ${face.length} PTS`, x0 - 14, y0 - 22);
 }
 function drawDemoFace(cv, tt) {
   const g = cv.getContext("2d"), W = cv.width, H = cv.height;
-  g.fillStyle = "#0B0C10"; g.fillRect(0, 0, W, H);
+  backdrop(g, W, H, null);
   const yaw = Math.sin(tt / 1400) * 18, pitch = Math.sin(tt / 1900) * 9;
-  g.fillStyle = "rgba(93,202,165,.85)";
+  g.fillStyle = `rgba(${CY},.85)`; g.shadowColor = `rgba(${CY},.8)`; g.shadowBlur = 4;
   for (let a = 0; a < 360; a += 6) for (let r = .2; r <= 1; r += .16) {
     const x = Math.cos(a * Math.PI / 180) * r, y = Math.sin(a * Math.PI / 180) * r * 1.25;
     const z = Math.sqrt(Math.max(0, 1 - x * x - (y / 1.25) ** 2));
@@ -252,8 +298,22 @@ function drawDemoFace(cv, tt) {
     const sy = H / 2 + (y + z * Math.sin(pitch * Math.PI / 180) * .4) * 120;
     g.fillRect(sx, sy, 2, 2);
   }
-  g.fillStyle = "#9A9AA6"; g.font = "14px Inter, sans-serif"; g.textAlign = "center"; g.fillText(t("demoRunning"), W / 2, 30); g.textAlign = "start";
+  g.shadowBlur = 0;
+  bracket(g, W / 2 - 150, H / 2 - 175, 300, 350, `rgba(${GR},.8)`, 20);
+  g.fillStyle = `rgba(${CY},.75)`; g.font = "13px 'Share Tech Mono', monospace"; g.textAlign = "center"; g.fillText(t("demoRunning"), W / 2, 30); g.textAlign = "start";
   setPose({ pitch, yaw, roll: Math.sin(tt / 2500) * 4 });
+}
+/* starfield + status light */
+function stars() {
+  const c = $("stars"), g = c.getContext("2d"); c.width = innerWidth; c.height = innerHeight;
+  let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(200,235,255,${(.15 + r() * .6).toFixed(2)})`; const z = r() < .08 ? 1.6 : .9; g.fillRect(r() * c.width, r() * c.height, z, z); }
+}
+addEventListener("resize", stars); stars();
+let fpsN = 0, fpsT = performance.now();
+function tickSys() {
+  fpsN++; const now = performance.now();
+  if (now - fpsT > 1000) { $("sysTxt").textContent = `SYS · ${S.mode === "camera" ? "ONLINE" : S.mode === "demo" ? "DEMO" : "STANDBY"} · ${fpsN} FPS`; fpsN = 0; fpsT = now; }
 }
 function setPose(p) {
   $("pPitch").textContent = S.pose.pitch.update(p.pitch).toFixed(0) + "°";
@@ -303,6 +363,7 @@ function loopCamera() {
       if (fr.facialTransformationMatrixes?.[0]) setPose(headPose(fr.facialTransformationMatrixes[0].data));
     }
     $("handStat").textContent = lm ? `21 ${t("points")} · ${handed}` : "";
+    tickSys();
   }
   requestAnimationFrame(loopCamera);
 }
@@ -317,12 +378,12 @@ function startDemo() {
     const e = Math.max(0, now - t0) / 1400, i = Math.floor(e) % SCRIPT.length, f = e - Math.floor(e);
     const a = SCRIPT[i], b = SCRIPT[(i + 1) % SCRIPT.length];
     const k = f < .62 ? 0 : (f - .62) / .38, ease = k * k * (3 - 2 * k);
-    const lm = synth(mix(a, b, ease), { jitter: .002, seed: (now | 0) % 997 + 1, scale: 1.35, rot: Math.sin(now / 1700) * 6, aspect: 4 / 3 });
+    const lm = synth(mix(a, b, ease), { jitter: .002, seed: (now | 0) % 997 + 1, scale: 1.9, rot: Math.sin(now / 1700) * 6, aspect: 4 / 3 });
     onHand(lm, "Right", now);
     drawHand($("handCv"), null, lm, S.stab.cur);
     if (S.rec) drawHand($("recCv"), null, lm, null);
     drawDemoFace($("faceCv"), now);
-    $("faceStat").textContent = "demo"; $("handStat").textContent = `21 ${t("points")} · demo`;
+    $("faceStat").textContent = "demo"; $("handStat").textContent = `21 ${t("points")} · demo`; tickSys();
     requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -414,7 +475,7 @@ $("guideBtn").onclick = () => { obI = 0; showOb(); $("obDlg").showModal(); };
 
 /* ---------------- boot ---------------- */
 applyLang(detectLang());
-drawHand($("handCv"), null, synth("open", { scale: 1.35, aspect: 4 / 3 }), null);
+drawHand($("handCv"), null, synth("open", { scale: 1.9, aspect: 4 / 3 }), null);
 drawDemoFace($("faceCv"), 0);
 if (new URLSearchParams(location.search).has("demo")) startDemo();
 window.__palmistry = { S, run, onHand, library: () => library };

@@ -7,16 +7,18 @@
 <meta name="description" content="Turn your webcam into a command surface: face tracking, hand-gesture combos and gestures you record yourself. Runs entirely in your browser.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✋</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Share+Tech+Mono&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<canvas id="stars" aria-hidden="true"></canvas>
 <header class="top">
   <div class="brand">
     <span class="mark" aria-hidden="true"></span>
     <div><div class="name">Palmistry <span class="zh">掌中术</span></div><div class="tag" data-t="tagline"></div></div>
   </div>
   <nav class="tools">
+    <span class="sys" id="sys"><i></i><span id="sysTxt">SYS · STANDBY</span></span>
     <div class="langpick">
       <button id="langBtn" class="ghost" aria-haspopup="listbox" aria-expanded="false"></button>
       <ul id="langList" role="listbox" hidden></ul>
@@ -31,7 +33,7 @@
     <div class="feeds">
       <figure class="feed">
         <figcaption><span data-t="face"></span><span id="faceStat" class="stat"></span></figcaption>
-        <canvas id="faceCv" width="640" height="480"></canvas>
+        <canvas id="faceCv" width="640" height="480"></canvas><div class="scan"></div>
         <div class="pose" id="poseBox">
           <div><span data-t="pitch"></span><b id="pPitch">—</b></div>
           <div><span data-t="yaw"></span><b id="pYaw">—</b></div>
@@ -40,7 +42,7 @@
       </figure>
       <figure class="feed">
         <figcaption><span data-t="hand"></span><span id="handStat" class="stat"></span></figcaption>
-        <canvas id="handCv" width="640" height="480"></canvas>
+        <canvas id="handCv" width="640" height="480"></canvas><div class="scan"></div>
         <div class="now" id="nowBox">
           <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="bg"/><circle cx="18" cy="18" r="15" class="fg" id="holdRing"/></svg>
           <div><div class="nowLabel" id="nowLabel">—</div><div class="nowScore" id="nowScore"></div></div>
