@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+node_modules/
+# your own event log (gesture names + times) stays on your computer
+events.jsonl
+# your recorded gestures stay private unless you delete this line
+gestures.json
+.DS_Store
+Thumbs.db

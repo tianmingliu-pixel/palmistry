@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palmistry · 掌中术 — Gesture Hub</title>
+<meta name="description" content="Turn your webcam into a command surface: face tracking, hand-gesture combos and gestures you record yourself. Runs entirely in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✋</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <div><div class="name">Palmistry <span class="zh">掌中术</span></div><div class="tag" data-t="tagline"></div></div>
+  </div>
+  <nav class="tools">
+    <div class="langpick">
+      <button id="langBtn" class="ghost" aria-haspopup="listbox" aria-expanded="false"></button>
+      <ul id="langList" role="listbox" hidden></ul>
+    </div>
+    <button id="guideBtn" class="ghost" data-t="guide"></button>
+    <button id="themeBtn" class="ghost icon" aria-label="theme">◐</button>
+  </nav>
+</header>
+
+<main class="grid">
+  <section class="stage">
+    <div class="feeds">
+      <figure class="feed">
+        <figcaption><span data-t="face"></span><span id="faceStat" class="stat"></span></figcaption>
+        <canvas id="faceCv" width="640" height="480"></canvas>
+        <div class="pose" id="poseBox">
+          <div><span data-t="pitch"></span><b id="pPitch">—</b></div>
+          <div><span data-t="yaw"></span><b id="pYaw">—</b></div>
+          <div><span data-t="roll"></span><b id="pRoll">—</b></div>
+        </div>
+      </figure>
+      <figure class="feed">
+        <figcaption><span data-t="hand"></span><span id="handStat" class="stat"></span></figcaption>
+        <canvas id="handCv" width="640" height="480"></canvas>
+        <div class="now" id="nowBox">
+          <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="bg"/><circle cx="18" cy="18" r="15" class="fg" id="holdRing"/></svg>
+          <div><div class="nowLabel" id="nowLabel">—</div><div class="nowScore" id="nowScore"></div></div>
+        </div>
+      </figure>
+      <div class="overlay" id="startBox">
+        <p id="startMsg" class="muted"></p>
+        <div class="row">
+          <button id="startBtn" class="primary" data-t="start"></button>
+          <button id="demoBtn" class="ghost" data-t="demo"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panels">
+      <div class="card">
+        <div class="cardHead"><span data-t="combo"></span><span class="muted small" data-t="comboHint"></span></div>
+        <div class="comboBar" id="comboBar"></div>
+        <div class="browser" id="browser">
+          <div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="addr" id="addr">—</span></div>
+          <div class="view" id="view"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="cardHead"><span data-t="player"></span><span id="playState" class="chip"></span></div>
+        <div class="player">
+          <div class="eq" id="eq"></div>
+          <div class="playerRow">
+            <button class="ghost" id="ppBtn" data-dwell>⏯</button>
+            <button class="ghost" id="muteBtn" data-dwell>🔊</button>
+            <button class="ghost" id="likeBtn" data-dwell>♡ <span id="likeN">0</span></button>
+          </div>
+        </div>
+        <div class="cardHead" style="margin-top:14px"><span data-t="log"></span></div>
+        <ol class="log" id="log"></ol>
+      </div>
+    </div>
+  </section>
+
+  <aside class="guide" id="guide">
+    <div class="guideHead"><h2 data-t="guide"></h2></div>
+    <h3><span data-t="combo"></span><small data-t="comboHint"></small></h3>
+    <div class="combo" id="comboCards"></div>
+    <h3><span data-t="single"></span><small data-t="singleHint"></small></h3>
+    <div class="cards" id="singleCards"></div>
+    <h3><span data-t="mine"></span></h3>
+    <div class="cards" id="mineCards"></div>
+    <div class="mineTools">
+      <button id="recBtn" class="primary" data-dwell>＋ <span data-t="record"></span></button>
+      <button id="expBtn" class="ghost small" data-t="export"></button>
+      <label class="ghost small btnlike"><span data-t="import"></span><input type="file" id="impFile" accept="application/json" hidden></label>
+      <button id="resetBtn" class="ghost small" data-t="reset"></button>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <span data-t="privacy"></span>
+  <a href="https://github.com/tianmingliu-pixel/palmistry" target="_blank" rel="noopener" data-t="desktop"></a>
+</footer>
+
+<div class="pointer" id="pointer" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="recDlg">
+  <form method="dialog" id="recForm">
+    <h2 data-t="rec_title"></h2>
+    <label><span data-t="rec_name"></span><input id="recName" maxlength="24" autocomplete="off"></label>
+    <label><span data-t="rec_action"></span><select id="recAction"></select></label>
+    <input id="recParam" hidden maxlength="300" autocomplete="off">
+    <p class="err" id="recErr"></p>
+    <div class="recView"><canvas id="recCv" width="320" height="240"></canvas><div class="recMsg" id="recMsg"></div></div>
+    <p class="warn" id="recWarn"></p>
+    <div class="row end">
+      <button value="cancel" class="ghost" data-t="rec_cancel" formnovalidate></button>
+      <button type="button" id="recGo" class="ghost" data-t="rec_go"></button>
+      <button type="button" id="recSave" class="primary" data-t="rec_save" disabled></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="obDlg" class="ob">
+  <div class="obHand" id="obHand"></div>
+  <h2 id="obT"></h2><p id="obB"></p>
+  <div class="row end"><span class="obDots" id="obDots"></span><button id="obNext" class="primary"></button></div>
+</dialog>
+
+<video id="video" playsinline muted hidden></video>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "_help": "Gesture tree and bindings. Gesture names: open fist L O V up point rock shaka (or your own). Restart or press r after editing.",
+  "comboTimeoutMs": 4000,
+  "combo": {
+    "next": {
+      "L": {
+        "action": "combo_browser",
+        "next": {
+          "O": {
+            "action": "combo_youtube",
+            "next": {
+              "V": {
+                "action": "combo_playlist"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "bindings": {
+    "open": "play_pause",
+    "fist": "confirm",
+    "up": "like",
+    "point": "pointer",
+    "rock": "theme",
+    "shaka": "mute"
+  },
+  "browser": {
+    "_help": "Set path to a browser exe (e.g. your ZERO browser) to open links with it; empty = system default.",
+    "path": "",
+    "home": "https://www.google.com/"
+  },
+  "urls": {
+    "youtube": "https://www.youtube.com/",
+    "playlist": "https://www.youtube.com/feed/playlists"
+  },
+  "pointer": {
+    "_help": "control_mouse moves the real mouse with the index finger (needs pyautogui). Off by default.",
+    "control_mouse": false,
+    "dwell_ms": 1000
+  },
+  "camera": {
+    "index": 0,
+    "width": 1280,
+    "height": 720
+  },
+  "hold_ms": 200,
+  "apps": {
+    "_help": "Programs a custom gesture may launch with action type 'app', by name. Example: \"notes\": \"C:\\\\Windows\\\\notepad.exe\""
+  }
+}
