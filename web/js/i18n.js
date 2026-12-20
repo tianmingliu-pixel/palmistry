@@ -10,6 +10,7 @@ export const LANGS = [
 
 const T = {
   zh: {
+    camNone: "这台设备上没有找到摄像头。请在带摄像头的电脑上打开本页，或先试试演示模式。", camBlocked: "摄像头权限被拒绝。点地址栏左边的图标允许摄像头后刷新；Windows 还要在 设置 → 隐私 → 摄像头 里允许浏览器使用。", camBusy: "摄像头正被其他程序占用（例如 Zoom、Teams、相机），关掉后再试。", modelFail: "视觉模型下载失败，请检查网络后刷新。",
     tagline: "掌中术 · 用手势指挥你的电脑",
     lang: "语言", guide: "说明书", start: "打开摄像头", demo: "演示模式", stop: "停止",
     face: "人脸追踪", hand: "手势捕捉", noFace: "未检测到人脸", noHand: "把手放到镜头前",
@@ -47,6 +48,7 @@ const T = {
     desktop: "想真正控制电脑？下载桌面版",
   },
   en: {
+    camNone: "No camera was found on this device. Open this page on a computer with a camera, or try the demo mode.", camBlocked: "Camera permission was denied. Allow the camera via the icon left of the address bar, then reload. On Windows also allow it under Settings → Privacy → Camera.", camBusy: "The camera is in use by another program (e.g. Zoom, Teams, Camera). Close it and try again.", modelFail: "The vision models could not be downloaded. Check your connection and reload.",
     tagline: "Palmistry · conduct your computer with your hands",
     lang: "Language", guide: "Guide", start: "Start camera", demo: "Demo mode", stop: "Stop",
     face: "Face tracking", hand: "Hand capture", noFace: "No face detected", noHand: "Show your hand to the camera",
@@ -84,6 +86,7 @@ const T = {
     desktop: "Want to control your actual computer? Get the desktop edition",
   },
   ko: {
+    camNone: "이 기기에서 카메라를 찾지 못했습니다. 카메라가 있는 컴퓨터에서 열거나 데모 모드를 사용해 보세요.", camBlocked: "카메라 권한이 거부되었습니다. 주소창 왼쪽 아이콘에서 카메라를 허용한 뒤 새로고침하세요. Windows에서는 설정 → 개인정보 → 카메라에서도 허용하세요.", camBusy: "다른 프로그램(Zoom, Teams, 카메라 등)이 카메라를 사용 중입니다. 종료 후 다시 시도하세요.", modelFail: "비전 모델을 내려받지 못했습니다. 네트워크를 확인하고 새로고침하세요.",
     tagline: "Palmistry · 손짓으로 컴퓨터를 지휘하세요",
     lang: "언어", guide: "사용 설명", start: "카메라 켜기", demo: "데모 모드", stop: "정지",
     face: "얼굴 추적", hand: "손 인식", noFace: "얼굴이 감지되지 않음", noHand: "카메라에 손을 보여 주세요",
@@ -121,6 +124,7 @@ const T = {
     desktop: "실제 컴퓨터를 제어하려면 데스크톱 버전을 받으세요",
   },
   de: {
+    camNone: "Auf diesem Gerät wurde keine Kamera gefunden. Öffne die Seite auf einem Computer mit Kamera oder nutze den Demo-Modus.", camBlocked: "Kamerazugriff verweigert. Über das Symbol links neben der Adresszeile erlauben und neu laden. Unter Windows auch unter Einstellungen → Datenschutz → Kamera erlauben.", camBusy: "Die Kamera wird von einem anderen Programm verwendet (z. B. Zoom, Teams, Kamera). Schließen und erneut versuchen.", modelFail: "Die Bildmodelle konnten nicht geladen werden. Verbindung prüfen und neu laden.",
     tagline: "Palmistry · steuere deinen Computer mit den Händen",
     lang: "Sprache", guide: "Anleitung", start: "Kamera starten", demo: "Demo-Modus", stop: "Stopp",
     face: "Gesichtsverfolgung", hand: "Handerfassung", noFace: "Kein Gesicht erkannt", noHand: "Zeig der Kamera deine Hand",

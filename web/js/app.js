@@ -340,7 +340,12 @@ async function startCamera() {
     const v = $("video"); v.srcObject = stream; await v.play();
     S.mode = "camera"; $("startBox").hidden = true; maybeOnboard(); loopCamera();
   } catch (err) {
-    console.warn(err); $("startMsg").textContent = t("camDenied");
+    console.warn(err);
+    const n = err?.name || "";
+    $("startMsg").textContent = t(n === "NotFoundError" || n === "OverconstrainedError" ? "camNone"
+      : n === "NotAllowedError" || n === "SecurityError" ? "camBlocked"
+      : n === "NotReadableError" || n === "AbortError" ? "camBusy"
+      : !hands || !faces ? "modelFail" : "camDenied");
   }
 }
 let frame = 0, lastT = 0;
