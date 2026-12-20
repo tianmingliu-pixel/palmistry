@@ -1,6 +1,7 @@
 import { POSES, landmarks as synth, mix, handSVG } from "./hands.js";
 import { classify, features, summarise, nearestExisting, Stabilizer, Sequencer, safeUrl, headPose, Kalman1D, DEFAULT_CONFIG } from "./core.js";
 import { LANGS, detectLang, setLang, lang, t } from "./i18n.js";
+import { openCamHelp } from "./camhelp.js";
 
 const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0";
 const MODELS = {
@@ -382,14 +383,14 @@ function showStartError(key) {
     box.appendChild(b);
   }
 }
-async function startCamera() {
-  $("startMsg").textContent = t("loading");
+// Try to start: returns null on success, otherwise the reason.
+async function tryStart() {
   let st;
-  // Ask for the camera first, so a missing camera is reported before any download.
   try { st = await openStream(store.get("camId", null)).catch(() => openStream(null)); }
-  catch (err) { console.warn(err); showStartError(camReason(err)); return; }
+  catch (err) { console.warn(err); return err?.name || "Error"; }
   try {
     if (!hands) {
+      $("startMsg").textContent = t("loading");
       const vision = await import(`${MP}/vision_bundle.mjs`);
       const fs = await vision.FilesetResolver.forVisionTasks(`${MP}/wasm`);
       const make = async (Cls, extra, model) => {
@@ -402,10 +403,27 @@ async function startCamera() {
         make(vision.FaceLandmarker, { numFaces: 1, outputFacialTransformationMatrixes: true }, MODELS.face),
       ]), timeout]);
     }
-  } catch (err) { console.warn(err); st.getTracks().forEach((tr) => tr.stop()); showStartError("modelFail"); return; }
+  } catch (err) { console.warn(err); hands = faces = null; st.getTracks().forEach((tr) => tr.stop()); return "modelFail"; }
   await useStream(st);
   S.mode = "camera"; $("startBox").hidden = true; maybeOnboard(); loopCamera();
+  return null;
 }
+async function startCamera() {
+  $("startMsg").textContent = t("ch_checking");
+  const err = await tryStart();
+  if (!err) return;
+  if (err === "modelFail") { showStartError("modelFail"); return; }
+  showStartError(camReason({ name: err }));
+  openHelper(err);
+}
+function openHelper(err) {
+  openCamHelp({ dlg: $("camHelp"), lastError: err, tryStart: async () => {
+    const e = await tryStart();
+    if (e === "modelFail") { $("camHelp").close(); showStartError("modelFail"); return null; }
+    return e;
+  } });
+}
+$("helpBtn").onclick = () => openHelper(null);
 let frame = 0, lastT = 0;
 function loopCamera() {
   if (S.mode !== "camera") return;

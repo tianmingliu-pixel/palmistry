@@ -115,6 +115,11 @@ The web edition adapts to whatever the visitor has:
 | In-app browsers (WeChat, Instagram…) | Usually cannot use cameras: the page says so and offers a "Copy link" button for Chrome, Edge or Safari |
 | No camera at all | "Demo mode" shows a virtual hand |
 
+If the camera cannot start, the **🛠 Camera helper** opens:
+- It checks browser support, HTTPS, camera permission and how many cameras it sees.
+- It shows the steps for the visitor's own OS and browser. On Windows and Mac, one-click buttons open the system camera settings.
+- It retries automatically once a setting changes or a camera is plugged in.
+
 If the camera cannot start, the page explains why: no camera found, permission denied, camera busy, or the model download failed. Each case comes with a fix.
 
 ## Two editions

@@ -110,6 +110,11 @@ Die Web-Version passt sich dem Gerät des Besuchers an:
 - **App-interne Browser (WeChat usw.):** Die Seite empfiehlt Chrome, Edge oder Safari und bietet „Link kopieren“ an.
 - **Ohne Kamera:** Demo-Modus.
 
+Startet die Kamera nicht, öffnet sich die **🛠 Kamera-Hilfe**:
+- Sie prüft Browser, HTTPS, Berechtigung und Kameraanzahl.
+- Sie zeigt die Schritte für das eigene System und den Browser; unter Windows und macOS öffnen Schaltflächen direkt die Kameraeinstellungen.
+- Sie startet automatisch neu, sobald sich etwas ändert.
+
 Startet die Kamera nicht, nennt die Seite den Grund (keine Kamera, Zugriff verweigert, belegt, Modell-Download fehlgeschlagen) und zeigt die Lösung.
 
 ## Zwei Ausgaben
