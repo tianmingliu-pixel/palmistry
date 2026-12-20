@@ -100,6 +100,18 @@ sequenceDiagram
 
 Gestenpakete haben im Web und am Desktop dasselbe Format und lassen sich austauschen.
 
+## Geräte und Kameras
+
+Die Web-Version passt sich dem Gerät des Besuchers an:
+- **Kamerawahl:** eingebaute, USB-, mehrere und virtuelle Kameras (OBS …) über das 📷-Menü oben rechts; die Auswahl wird gespeichert.
+- **Handy und Tablet:** Front- und Rückkamera wählbar; die Rückkamera wird nicht gespiegelt; eigenes Handy-Layout.
+- **Ältere Kameras:** zuerst HD, dann automatisch niedrigere Auflösungen.
+- **An- und Abstecken:** Kameras dürfen während der Nutzung an- und abgesteckt werden.
+- **App-interne Browser (WeChat usw.):** Die Seite empfiehlt Chrome, Edge oder Safari und bietet „Link kopieren“ an.
+- **Ohne Kamera:** Demo-Modus.
+
+Startet die Kamera nicht, nennt die Seite den Grund (keine Kamera, Zugriff verweigert, belegt, Modell-Download fehlgeschlagen) und zeigt die Lösung.
+
 ## Zwei Ausgaben
 
 | | 🌐 Web `web/` | 💻 Desktop `palmistry/` |

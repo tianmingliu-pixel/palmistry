@@ -10,6 +10,7 @@ export const LANGS = [
 
 const T = {
   zh: {
+    camera: "摄像头", camLost: "摄像头断开了，请在右上角重新选择。", openInBrowser: "当前是应用内置的浏览器，通常无法使用摄像头，请复制链接到 Chrome、Edge 或 Safari 中打开。", copyLink: "复制链接", copied: "已复制",
     camNone: "这台设备上没有找到摄像头。请在带摄像头的电脑上打开本页，或先试试演示模式。", camBlocked: "摄像头权限被拒绝。点地址栏左边的图标允许摄像头后刷新；Windows 还要在 设置 → 隐私 → 摄像头 里允许浏览器使用。", camBusy: "摄像头正被其他程序占用（例如 Zoom、Teams、相机），关掉后再试。", modelFail: "视觉模型下载失败，请检查网络后刷新。",
     tagline: "掌中术 · 用手势指挥你的电脑",
     lang: "语言", guide: "说明书", start: "打开摄像头", demo: "演示模式", stop: "停止",
@@ -48,6 +49,7 @@ const T = {
     desktop: "想真正控制电脑？下载桌面版",
   },
   en: {
+    camera: "Camera", camLost: "The camera was disconnected. Pick one again at the top right.", openInBrowser: "This looks like an in-app browser, which usually cannot use the camera. Copy the link into Chrome, Edge or Safari.", copyLink: "Copy link", copied: "Copied",
     camNone: "No camera was found on this device. Open this page on a computer with a camera, or try the demo mode.", camBlocked: "Camera permission was denied. Allow the camera via the icon left of the address bar, then reload. On Windows also allow it under Settings → Privacy → Camera.", camBusy: "The camera is in use by another program (e.g. Zoom, Teams, Camera). Close it and try again.", modelFail: "The vision models could not be downloaded. Check your connection and reload.",
     tagline: "Palmistry · conduct your computer with your hands",
     lang: "Language", guide: "Guide", start: "Start camera", demo: "Demo mode", stop: "Stop",
@@ -86,6 +88,7 @@ const T = {
     desktop: "Want to control your actual computer? Get the desktop edition",
   },
   ko: {
+    camera: "카메라", camLost: "카메라 연결이 끊겼습니다. 오른쪽 위에서 다시 선택하세요.", openInBrowser: "앱 내장 브라우저에서는 보통 카메라를 쓸 수 없습니다. 링크를 복사해 Chrome, Edge 또는 Safari에서 여세요.", copyLink: "링크 복사", copied: "복사됨",
     camNone: "이 기기에서 카메라를 찾지 못했습니다. 카메라가 있는 컴퓨터에서 열거나 데모 모드를 사용해 보세요.", camBlocked: "카메라 권한이 거부되었습니다. 주소창 왼쪽 아이콘에서 카메라를 허용한 뒤 새로고침하세요. Windows에서는 설정 → 개인정보 → 카메라에서도 허용하세요.", camBusy: "다른 프로그램(Zoom, Teams, 카메라 등)이 카메라를 사용 중입니다. 종료 후 다시 시도하세요.", modelFail: "비전 모델을 내려받지 못했습니다. 네트워크를 확인하고 새로고침하세요.",
     tagline: "Palmistry · 손짓으로 컴퓨터를 지휘하세요",
     lang: "언어", guide: "사용 설명", start: "카메라 켜기", demo: "데모 모드", stop: "정지",
@@ -124,6 +127,7 @@ const T = {
     desktop: "실제 컴퓨터를 제어하려면 데스크톱 버전을 받으세요",
   },
   de: {
+    camera: "Kamera", camLost: "Die Kamera wurde getrennt. Oben rechts erneut auswählen.", openInBrowser: "Dies scheint ein App-interner Browser zu sein, der meist keine Kamera nutzen kann. Link in Chrome, Edge oder Safari öffnen.", copyLink: "Link kopieren", copied: "Kopiert",
     camNone: "Auf diesem Gerät wurde keine Kamera gefunden. Öffne die Seite auf einem Computer mit Kamera oder nutze den Demo-Modus.", camBlocked: "Kamerazugriff verweigert. Über das Symbol links neben der Adresszeile erlauben und neu laden. Unter Windows auch unter Einstellungen → Datenschutz → Kamera erlauben.", camBusy: "Die Kamera wird von einem anderen Programm verwendet (z. B. Zoom, Teams, Kamera). Schließen und erneut versuchen.", modelFail: "Die Bildmodelle konnten nicht geladen werden. Verbindung prüfen und neu laden.",
     tagline: "Palmistry · steuere deinen Computer mit den Händen",
     lang: "Sprache", guide: "Anleitung", start: "Kamera starten", demo: "Demo-Modus", stop: "Stopp",

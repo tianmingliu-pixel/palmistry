@@ -28,8 +28,10 @@ const S = {
   browser: 0, stab: new Stabilizer(200, 250), seq: new Sequencer(DEFAULT_CONFIG),
   pose: { pitch: new Kalman1D(), yaw: new Kalman1D(), roll: new Kalman1D() },
   live: null, lastLm: null, lastHanded: "Right", pointer: false, dwellEl: null, dwellT: 0,
-  rec: null, fps: 0,
+  rec: null, fps: 0, mirror: true,
 };
+// Front cameras are shown like a mirror; rear cameras are not.
+const mx = (x) => (S.mirror ? 1 - x : x);
 
 /* ---------------- i18n + theme ---------------- */
 function applyLang(code) {
@@ -205,7 +207,7 @@ function noHand(now) {
 /* air pointer with dwell-to-click */
 function movePointer(tip, now) {
   const p = $("pointer"); p.hidden = false;
-  const x = (1 - tip.x) * innerWidth, y = tip.y * innerHeight;
+  const x = mx(tip.x) * innerWidth, y = tip.y * innerHeight;
   p.style.left = x + "px"; p.style.top = y + "px";
   const el = document.elementFromPoint(x, y)?.closest("[data-dwell],.gc,button");
   if (el !== S.dwellEl) { S.dwellEl?.classList.remove("dwell"); S.dwellEl = el; S.dwellT = now; el?.classList.add("dwell"); }
@@ -221,7 +223,7 @@ const CY = "79,216,255", GR = "57,255,176";
 function backdrop(g, W, H, video) {
   g.fillStyle = "#020409"; g.fillRect(0, 0, W, H);
   if (video) {
-    g.save(); g.translate(W, 0); g.scale(-1, 1); g.filter = "saturate(.55) contrast(1.08) brightness(.8)";
+    g.save(); if (S.mirror) { g.translate(W, 0); g.scale(-1, 1); } g.filter = "saturate(.55) contrast(1.08) brightness(.8)";
     g.drawImage(video, 0, 0, W, H); g.restore();
     g.fillStyle = `rgba(${CY},.07)`; g.fillRect(0, 0, W, H);
   } else {
@@ -244,7 +246,7 @@ function drawHand(cv, video, lm, label) {
   const g = cv.getContext("2d"), W = cv.width, H = cv.height;
   g.save(); backdrop(g, W, H, video);
   if (lm) {
-    const P = lm.map((p) => [(1 - p.x) * W, p.y * H]);
+    const P = lm.map((p) => [mx(p.x) * W, p.y * H]);
     const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]);
     const x0 = Math.min(...xs) - 18, y0 = Math.min(...ys) - 18, x1 = Math.max(...xs) + 18, y1 = Math.max(...ys) + 18;
     bracket(g, x0, y0, x1 - x0, y1 - y0, `rgba(${CY},.8)`);
@@ -265,7 +267,7 @@ function drawHand(cv, video, lm, label) {
     g.beginPath(); g.arc(cx, cy, 22, t, t + 1.4); g.stroke(); g.beginPath(); g.arc(cx, cy, 22, t + Math.PI, t + Math.PI + 1.4); g.stroke();
     g.beginPath(); g.moveTo(cx - 6, cy); g.lineTo(cx + 6, cy); g.moveTo(cx, cy - 6); g.lineTo(cx, cy + 6); g.stroke();
     g.font = "12px 'Share Tech Mono', monospace"; g.fillStyle = `rgba(${CY},.9)`;
-    g.fillText(`X ${(1 - lm[0].x).toFixed(3)}  Y ${lm[0].y.toFixed(3)}`, x0, y1 + 18);
+    g.fillText(`X ${mx(lm[0].x).toFixed(3)}  Y ${lm[0].y.toFixed(3)}`, x0, y1 + 18);
     if (label) { g.font = "700 18px Orbitron, Inter, sans-serif"; g.fillStyle = "#E8FBFF"; g.shadowColor = `rgba(${CY},.9)`; g.shadowBlur = 10; g.fillText(gname(label).toUpperCase(), x0, y0 - 10); g.shadowBlur = 0; }
   }
   g.restore();
@@ -277,7 +279,7 @@ function drawFace(cv, video, face) {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   g.fillStyle = `rgba(${CY},.85)`; g.shadowColor = `rgba(${CY},.8)`; g.shadowBlur = 4;
   for (let i = 0; i < face.length; i += 2) {
-    const x = (1 - face[i].x) * W, y = face[i].y * H;
+    const x = mx(face[i].x) * W, y = face[i].y * H;
     g.fillRect(x - 1, y - 1, 2, 2);
     x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
   }
@@ -323,30 +325,86 @@ function setPose(p) {
 
 /* ---------------- camera mode ---------------- */
 let hands = null, faces = null, stream = null;
+/* Works with whatever camera the visitor has: built-in, USB, phone front/back,
+   virtual cameras. Asks for HD first, then steps down until any camera works. */
+const UA = navigator.userAgent;
+const EMBEDDED = /Electron|; wv\)|MicroMessenger|WeChat|FBAN|FBAV|Instagram|Line\/|DingTalk|QQ\//i.test(UA);
+async function openStream(deviceId) {
+  const md = navigator.mediaDevices;
+  if (!md?.getUserMedia) { const e = new Error("no mediaDevices"); e.name = "NoMedia"; throw e; }
+  const tries = deviceId
+    ? [{ deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }, { deviceId: { exact: deviceId } }]
+    : [{ facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }, { width: { ideal: 640 } }, true];
+  let last;
+  for (const video of tries) {
+    try { return await md.getUserMedia({ video, audio: false }); }
+    catch (e) { last = e; if (e.name === "NotAllowedError" || e.name === "SecurityError") break; }
+  }
+  throw last;
+}
+async function useStream(st) {
+  stream?.getTracks().forEach((tr) => tr.stop());
+  stream = st;
+  const track = st.getVideoTracks()[0], set = track.getSettings?.() || {};
+  S.mirror = set.facingMode !== "environment";
+  S.camId = set.deviceId || null; store.set("camId", S.camId);
+  track.addEventListener("ended", () => { if (S.mode === "camera") { toast(t("camLost")); refreshCams(); } });
+  const v = $("video"); v.srcObject = st; await v.play();
+  refreshCams();
+}
+async function refreshCams() {
+  const sel = $("camSel");
+  try {
+    const cams = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput");
+    sel.innerHTML = cams.map((d, i) => `<option value="${esc(d.deviceId)}" ${d.deviceId === S.camId ? "selected" : ""}>📷 ${esc(d.label || t("camera") + " " + (i + 1))}</option>`).join("");
+    sel.hidden = cams.length < 2;
+  } catch { sel.hidden = true; }
+}
+$("camSel").onchange = async (e) => {
+  try { await useStream(await openStream(e.target.value)); toast("📷 " + e.target.selectedOptions[0].textContent.replace("📷 ", "")); }
+  catch (err) { toast(t(camReason(err))); }
+};
+navigator.mediaDevices?.addEventListener?.("devicechange", () => { if (S.mode === "camera") refreshCams(); });
+const camReason = (err) => {
+  const n = err?.name || "";
+  return n === "NotFoundError" || n === "OverconstrainedError" || n === "NoMedia" ? "camNone"
+    : n === "NotAllowedError" || n === "SecurityError" ? "camBlocked"
+    : n === "NotReadableError" || n === "AbortError" ? "camBusy" : "camDenied";
+};
+function showStartError(key) {
+  const box = $("startMsg");
+  box.textContent = t(key);
+  if (key === "camNone" || key === "camDenied" || EMBEDDED) {
+    if (EMBEDDED) box.textContent += " " + t("openInBrowser");
+    const b = document.createElement("button"); b.className = "ghost small"; b.textContent = "🔗 " + t("copyLink");
+    b.style.marginLeft = "8px";
+    b.onclick = async () => { try { await navigator.clipboard.writeText(location.href.split("?")[0]); b.textContent = "✓ " + t("copied"); } catch { prompt(t("copyLink"), location.href); } };
+    box.appendChild(b);
+  }
+}
 async function startCamera() {
   $("startMsg").textContent = t("loading");
+  let st;
+  // Ask for the camera first, so a missing camera is reported before any download.
+  try { st = await openStream(store.get("camId", null)).catch(() => openStream(null)); }
+  catch (err) { console.warn(err); showStartError(camReason(err)); return; }
   try {
-    const vision = await import(`${MP}/vision_bundle.mjs`);
-    const fs = await vision.FilesetResolver.forVisionTasks(`${MP}/wasm`);
-    const make = async (Cls, extra, model) => {
-      try { return await Cls.createFromOptions(fs, { baseOptions: { modelAssetPath: model, delegate: "GPU" }, runningMode: "VIDEO", ...extra }); }
-      catch { return await Cls.createFromOptions(fs, { baseOptions: { modelAssetPath: model, delegate: "CPU" }, runningMode: "VIDEO", ...extra }); }
-    };
-    [hands, faces] = await Promise.all([
-      make(vision.HandLandmarker, { numHands: 1 }, MODELS.hand),
-      make(vision.FaceLandmarker, { numFaces: 1, outputFacialTransformationMatrixes: true }, MODELS.face),
-    ]);
-    stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" }, audio: false });
-    const v = $("video"); v.srcObject = stream; await v.play();
-    S.mode = "camera"; $("startBox").hidden = true; maybeOnboard(); loopCamera();
-  } catch (err) {
-    console.warn(err);
-    const n = err?.name || "";
-    $("startMsg").textContent = t(n === "NotFoundError" || n === "OverconstrainedError" ? "camNone"
-      : n === "NotAllowedError" || n === "SecurityError" ? "camBlocked"
-      : n === "NotReadableError" || n === "AbortError" ? "camBusy"
-      : !hands || !faces ? "modelFail" : "camDenied");
-  }
+    if (!hands) {
+      const vision = await import(`${MP}/vision_bundle.mjs`);
+      const fs = await vision.FilesetResolver.forVisionTasks(`${MP}/wasm`);
+      const make = async (Cls, extra, model) => {
+        try { return await Cls.createFromOptions(fs, { baseOptions: { modelAssetPath: model, delegate: "GPU" }, runningMode: "VIDEO", ...extra }); }
+        catch { return await Cls.createFromOptions(fs, { baseOptions: { modelAssetPath: model, delegate: "CPU" }, runningMode: "VIDEO", ...extra }); }
+      };
+      const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error("model timeout")), 60000));
+      [hands, faces] = await Promise.race([Promise.all([
+        make(vision.HandLandmarker, { numHands: 1 }, MODELS.hand),
+        make(vision.FaceLandmarker, { numFaces: 1, outputFacialTransformationMatrixes: true }, MODELS.face),
+      ]), timeout]);
+    }
+  } catch (err) { console.warn(err); st.getTracks().forEach((tr) => tr.stop()); showStartError("modelFail"); return; }
+  await useStream(st);
+  S.mode = "camera"; $("startBox").hidden = true; maybeOnboard(); loopCamera();
 }
 let frame = 0, lastT = 0;
 function loopCamera() {

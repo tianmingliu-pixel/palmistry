@@ -101,6 +101,22 @@ sequenceDiagram
 
 Gesture packs use the same format on the web and the desktop, so you can export from one and import into the other.
 
+## Devices and cameras
+
+The web edition adapts to whatever the visitor has:
+
+| Device / camera | What the page does |
+|---|---|
+| Built-in laptop camera | Used by default |
+| USB cameras, several cameras, virtual cameras (OBS…) | A 📷 menu appears top right to switch; the choice is remembered |
+| Phones and tablets | Front and rear cameras selectable; the rear camera is not mirrored; phone layout |
+| Old or low-resolution cameras | Asks for HD first, then steps down until one works |
+| Camera unplugged or plugged in mid-session | The list refreshes and you are asked to pick again |
+| In-app browsers (WeChat, Instagram…) | Usually cannot use cameras: the page says so and offers a "Copy link" button for Chrome, Edge or Safari |
+| No camera at all | "Demo mode" shows a virtual hand |
+
+If the camera cannot start, the page explains why: no camera found, permission denied, camera busy, or the model download failed. Each case comes with a fix.
+
 ## Two editions
 
 | | 🌐 Web `web/` | 💻 Desktop `palmistry/` |

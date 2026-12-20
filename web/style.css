@@ -197,3 +197,21 @@ button.primary{background:linear-gradient(90deg,rgba(79,216,255,.9),rgba(57,255,
 .pointer{border-color:var(--teal);box-shadow:0 0 14px var(--teal)}
 .pointer::after{border-color:var(--teal)}
 .foot{font-family:var(--f-mono);letter-spacing:.04em}
+.camSel{max-width:240px;background:rgba(79,216,255,.05);border:1px solid var(--line);border-radius:4px;padding:8px 10px;font-family:var(--f-mono);font-size:12px;color:var(--ink)}
+.camSel option{background:#06101c;color:#DDF4FF}
+#startMsg{max-width:520px;line-height:1.6}
+/* phones and small tablets */
+@media (max-width:700px){
+  .top{flex-wrap:wrap;gap:10px;padding:14px 16px}
+  .brand{gap:10px}.name{font-size:19px}.tag{font-size:11.5px}
+  .tools{width:100%;flex-wrap:wrap;gap:6px}
+  .tools .sys{order:9;width:100%;font-size:11px}
+  #langBtn,.tools button,.camSel{padding:7px 10px;font-size:13px;white-space:nowrap}
+  .camSel{max-width:100%;flex:1 1 100%}
+  .grid{padding:14px 12px;gap:14px}
+  .feed figcaption{font-size:11px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .combo{grid-template-columns:1fr 10px 1fr 10px 1fr}
+  .guide{position:static;max-height:none}
+  .foot{padding:12px 16px 22px}
+}
