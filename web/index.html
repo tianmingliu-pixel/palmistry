@@ -127,17 +127,21 @@
 </dialog>
 
 <dialog id="camHelp" class="camHelp">
-  <h2>📷 <span data-t="ch_title"></span></h2>
-  <p class="muted small" id="chEnv"></p>
-  <ul class="checks" id="chChecks"></ul>
-  <h3 id="chTitle"></h3>
-  <ol class="steps" id="chSteps"></ol>
-  <div class="row" id="chLinks"></div>
-  <p class="muted small" data-t="ch_auto"></p>
-  <div class="row end">
-    <button id="chCopy" class="ghost small">🔗 <span data-t="copyLink"></span></button>
-    <button id="chClose" class="ghost" data-t="rec_cancel"></button>
-    <button id="chRetry" class="primary"></button>
+  <div class="chHead">
+    <div class="palmScan" id="chPalm" aria-hidden="true"><div class="ps"></div></div>
+    <div><h2 data-t="ch_title"></h2><p class="chSub" data-t="ch_sub"></p><p class="chEnv" id="chEnv"></p></div>
+  </div>
+  <ol class="pipe" id="chChecks"></ol>
+  <div class="alert" id="chAlert"><span class="alIcon" id="chIcon">!</span><div><code class="alCode" id="chCode"></code><h3 id="chTitle"></h3></div></div>
+  <ol class="timeline" id="chSteps"></ol>
+  <div class="chLinks" id="chLinks"></div>
+  <div class="chFoot">
+    <span class="listen"><i></i><span data-t="ch_auto"></span></span>
+    <div class="row end">
+      <button id="chCopy" class="ghost small">🔗 <span data-t="copyLink"></span></button>
+      <button id="chClose" class="ghost" data-t="rec_cancel"></button>
+      <button id="chRetry" class="primary"></button>
+    </div>
   </div>
 </dialog>
 

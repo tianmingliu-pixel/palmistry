@@ -1,6 +1,7 @@
 // Palmistry · camera helper: diagnoses why the camera will not start and
 // walks the visitor through turning it on, for their own OS and browser.
 import { t } from "./i18n.js";
+import { handSVG } from "./hands.js";
 
 const UA = navigator.userAgent;
 export const ENV = {
@@ -51,21 +52,39 @@ function steps(p) {
   }
 }
 
-const mark = (ok) => (ok === null || ok === undefined ? "…" : ok ? "✓" : "✕");
+const ICON = {
+  api: '<path d="M3 5h18v12H3zM8 21h8M12 17v4"/>',
+  secure: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  perm: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  cam: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+};
+const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+const LINK_ICON = { ch_link_winPrivacy: "gear", ch_link_macPrivacy: "gear", ch_link_winCamera: "cam" };
 
 export function render(el, d, p) {
   const permTxt = { granted: t("ch_perm_granted"), denied: t("ch_perm_denied"), prompt: t("ch_perm_prompt") }[d.perm] || t("ch_perm_unknown");
   const rows = [
-    [t("ch_chk_api"), d.api], [t("ch_chk_secure"), d.secure],
-    [`${t("ch_chk_perm")} · ${permTxt}`, d.perm === "denied" ? false : d.perm === "granted" ? true : null],
-    [`${t("ch_chk_cams")} · ${d.cams ?? "?"}`, d.cams === null ? null : d.cams > 0],
+    ["api", "VISION CORE", t("ch_chk_api"), d.api ? "OK" : "✕", d.api],
+    ["secure", "SECURE LINK", t("ch_chk_secure"), d.secure ? "HTTPS" : "HTTP", d.secure],
+    ["perm", "ACCESS KEY", t("ch_chk_perm"), permTxt, d.perm === "denied" ? false : d.perm === "granted" ? true : null],
+    ["cam", "OPTIC SENSOR", t("ch_chk_cams"), d.cams ?? "?", d.cams === null ? null : d.cams > 0],
   ];
   const links = (p === "blocked" || p === "none") ? (SYS_LINKS[ENV.os] || []) : [];
-  el.querySelector("#chChecks").innerHTML = rows.map(([k, ok]) => `<li class="${ok === false ? "bad" : ok ? "good" : ""}"><b>${mark(ok)}</b>${k}</li>`).join("");
+  el.querySelector("#chChecks").innerHTML = rows.map(([ic, code, lab, val, ok]) =>
+    `<li class="${ok === false ? "bad" : ok ? "good" : "wait"}"><div class="node">${svg(ic)}<b>${ok === false ? "✕" : ok ? "✓" : "?"}</b></div><div class="code">${code}</div><div class="lab">${lab}</div><div class="val">${val}</div></li>`).join("");
+  const CODES = { embedded: "VISION CORE · SANDBOXED", browser: "VISION CORE · OFFLINE", blocked: "ACCESS KEY · DENIED", busy: "OPTIC SENSOR · OCCUPIED", none: `OPTIC SENSOR · ${d.cams ?? 0} · SIGNAL LOST`, ask: "ACCESS KEY · AWAITING", ok: "VISION LINK · READY" };
+  el.querySelector("#chCode").textContent = CODES[p] || "";
+  const palm = el.querySelector("#chPalm");
+  if (!palm.querySelector("svg")) palm.insertAdjacentHTML("afterbegin", handSVG("open", { size: 54 }));
+  const kind = p === "ok" ? "ok" : p === "ask" ? "info" : "bad";
+  el.querySelector("#chAlert").className = "alert " + (kind === "bad" ? "" : kind);
+  el.querySelector("#chIcon").textContent = kind === "ok" ? "✓" : kind === "info" ? "i" : "!";
+  el.classList.toggle("ok", kind === "ok");
   el.querySelector("#chTitle").textContent = t("ch_p_" + p);
   el.querySelector("#chSteps").innerHTML = steps(p).map((k) => `<li>${t(k)}</li>`).join("");
-  el.querySelector("#chLinks").innerHTML = links.map(([href, k]) => `<a class="btnlike small" href="${href}">↗ ${t(k)}</a>`).join("");
-  el.querySelector("#chEnv").textContent = `${{ win: "Windows", mac: "macOS", ios: "iOS / iPadOS", android: "Android", other: "—" }[ENV.os]} · ${{ chrome: "Chrome", edge: "Edge", firefox: "Firefox", safari: "Safari", other: "—" }[ENV.browser]}`;
+  el.querySelector("#chLinks").innerHTML = links.map(([href, k]) => `<a href="${href}">${svg(LINK_ICON[k] || "gear")}<span>${t(k)}</span><em>↗</em></a>`).join("");
+  el.querySelector("#chEnv").textContent = `${{ win: "Windows", mac: "macOS", ios: "iOS / iPadOS", android: "Android", other: "—" }[ENV.os]} · ${{ chrome: "Chrome", edge: "Edge", firefox: "Firefox", safari: "Safari", other: "—" }[ENV.browser]} · ${t("ch_scan")}`;
 }
 
 // Open the helper; calls onReady() once the camera can be used.

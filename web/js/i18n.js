@@ -10,8 +10,9 @@ export const LANGS = [
 
 const T = {
   zh: {
+    ch_scan: "系统诊断",
     ch_open: "摄像头助手",
-    ch_title: "摄像头助手",
+    ch_title: "视觉链路校准", ch_sub: "掌中术需要一只眼睛，才能读懂你的手。",
     ch_auto: "你改好设置或插上摄像头后，这里会自动重新检测并启动。",
     ch_retry: "重新检测并启动",
     ch_checking: "正在检测摄像头…",
@@ -91,8 +92,9 @@ const T = {
     desktop: "想真正控制电脑？下载桌面版",
   },
   en: {
+    ch_scan: "System scan",
     ch_open: "Camera helper",
-    ch_title: "Camera helper",
+    ch_title: "Vision link calibration", ch_sub: "Palmistry needs an eye before it can read your hand.",
     ch_auto: "Once you change a setting or plug in a camera, this rechecks and starts by itself.",
     ch_retry: "Check again and start",
     ch_checking: "Checking the camera…",
@@ -172,8 +174,9 @@ const T = {
     desktop: "Want to control your actual computer? Get the desktop edition",
   },
   ko: {
+    ch_scan: "시스템 진단",
     ch_open: "카메라 도우미",
-    ch_title: "카메라 도우미",
+    ch_title: "비전 링크 보정", ch_sub: "손을 읽으려면 먼저 눈이 필요합니다.",
     ch_auto: "설정을 바꾸거나 카메라를 연결하면 자동으로 다시 확인하고 시작합니다.",
     ch_retry: "다시 확인하고 시작",
     ch_checking: "카메라 확인 중…",
@@ -253,8 +256,9 @@ const T = {
     desktop: "실제 컴퓨터를 제어하려면 데스크톱 버전을 받으세요",
   },
   de: {
+    ch_scan: "Systemprüfung",
     ch_open: "Kamera-Hilfe",
-    ch_title: "Kamera-Hilfe",
+    ch_title: "Kalibrierung der Sichtverbindung", ch_sub: "Palmistry braucht ein Auge, um deine Hand zu lesen.",
     ch_auto: "Sobald du eine Einstellung änderst oder eine Kamera ansteckst, wird automatisch erneut geprüft und gestartet.",
     ch_retry: "Erneut prüfen und starten",
     ch_checking: "Kamera wird geprüft…",
